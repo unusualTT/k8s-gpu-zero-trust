@@ -1,0 +1,10 @@
+---
+# Shared ingress tier. Only pods in this namespace may reach tenant inference
+# endpoints (see policies/cilium/tenant/allow-gateway-ingress.yaml).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: inference-gateway
+  labels:
+    zero-trust.example.eu/role: gateway
+    pod-security.kubernetes.io/enforce: restricted

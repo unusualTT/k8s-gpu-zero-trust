@@ -1,0 +1,30 @@
+---
+apiVersion: constraints.gatekeeper.sh/v1beta1
+kind: K8sConfidentialComputing
+metadata:
+  name: confidential-workloads-on-tee-nodes
+spec:
+  enforcementAction: deny
+  match:
+    kinds:
+      - apiGroups: [""]
+        kinds: ["Pod"]
+      - apiGroups: ["apps"]
+        kinds: ["Deployment", "StatefulSet", "DaemonSet", "ReplicaSet"]
+      - apiGroups: ["batch"]
+        kinds: ["Job", "CronJob"]
+    namespaceSelector:
+      matchExpressions:
+        - key: tenant
+          operator: Exists
+  parameters:
+    labelKey: confidential
+    labelValue: required
+    allowedRuntimeClasses: ["kata-cc", "nvidia-cc"]
+    # Adjust to how your nodes are labelled. These match Node Feature
+    # Discovery (SEV-SNP host) and the NVIDIA GPU operator (GPU in CC mode).
+    nodeLabels:
+      - key: feature.node.kubernetes.io/cpu-security.sev.snp.enabled
+        values: ["true"]
+      - key: nvidia.com/cc.ready.state
+        values: ["true"]

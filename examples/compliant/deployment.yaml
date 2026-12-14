@@ -1,0 +1,79 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: llm-inference
+  namespace: tenant-a
+  labels:
+    app.kubernetes.io/name: llm-inference
+    app.kubernetes.io/component: inference
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: llm-inference
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: llm-inference
+        app.kubernetes.io/component: inference
+        tenant: tenant-a
+        cost-center: cc-4711
+        data-classification: confidential
+        data-residency: eu-central-1
+        confidential: required
+      annotations:
+        owner: ml-platform@example.eu
+    spec:
+      serviceAccountName: inference
+      automountServiceAccountToken: false
+      runtimeClassName: nvidia-cc
+      nodeSelector:
+        topology.kubernetes.io/region: eu-central-1
+        feature.node.kubernetes.io/cpu-security.sev.snp.enabled: "true"
+        nvidia.com/cc.ready.state: "true"
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: server
+          image: registry.example.eu/inference/llm-server@sha256:de438efc440fb38bca384486d91dd06ebadff9dad0c0b127704d788d7798ad44
+          args: ["--port=8000", "--model=/models/current"]
+          ports:
+            - name: http
+              containerPort: 8000
+              protocol: TCP
+          resources:
+            requests:
+              cpu: "4"
+              memory: 32Gi
+              nvidia.com/gpu: 1
+            limits:
+              memory: 32Gi
+              nvidia.com/gpu: 1
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+          volumeMounts:
+            - name: models
+              mountPath: /models
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: models
+          persistentVolumeClaim:
+            claimName: model-cache
+        - name: tmp
+          emptyDir:
+            sizeLimit: 1Gi

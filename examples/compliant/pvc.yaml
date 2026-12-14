@@ -1,0 +1,19 @@
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: model-cache
+  namespace: tenant-a
+  labels:
+    tenant: tenant-a
+    cost-center: cc-4711
+    data-classification: confidential
+    data-residency: eu-central-1
+  annotations:
+    owner: ml-platform@example.eu
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: encrypted-ssd-eu-central-1
+  resources:
+    requests:
+      storage: 200Gi

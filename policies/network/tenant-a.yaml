@@ -1,0 +1,46 @@
+# Zero-trust networking for tenant-a (Cilium).
+# Selecting every endpoint in a policy puts it in default-deny; only the
+# flows below are allowed:
+#   * ingress to the model server from the inference gateway only, with
+#     mutual authentication (Cilium SPIFFE-based mTLS) required;
+#   * egress to kube-dns and the internal registry only.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: inference-from-gateway-mtls
+  namespace: tenant-a
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: llm-inference
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: inference-gateway
+            app.kubernetes.io/name: gateway
+      authentication:
+        mode: required
+      toPorts:
+        - ports: [{port: "8000", protocol: TCP}]
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: egress-dns-and-registry
+  namespace: tenant-a
+spec:
+  endpointSelector: {}
+  ingress: []
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports: [{port: "53", protocol: ANY}]
+          rules:
+            dns: [{matchPattern: "*"}]
+    - toFQDNs:
+        - matchName: registry.example.eu
+      toPorts:
+        - ports: [{port: "443", protocol: TCP}]

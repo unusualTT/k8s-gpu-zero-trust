@@ -1,0 +1,27 @@
+---
+apiVersion: constraints.gatekeeper.sh/v1beta1
+kind: K8sDataResidency
+metadata:
+  name: eu-data-residency
+spec:
+  enforcementAction: deny
+  match:
+    kinds:
+      - apiGroups: [""]
+        kinds: ["Pod"]
+      - apiGroups: ["apps"]
+        kinds: ["Deployment", "StatefulSet", "DaemonSet", "ReplicaSet"]
+      - apiGroups: ["batch"]
+        kinds: ["Job", "CronJob"]
+      - apiGroups: [""]
+        kinds: ["PersistentVolumeClaim"]
+    namespaceSelector:
+      matchExpressions:
+        - key: tenant
+          operator: Exists
+  parameters:
+    allowedRegions:
+      - eu-west-*
+      - eu-central-*
+      - eu-north-*
+      - eu-south-*

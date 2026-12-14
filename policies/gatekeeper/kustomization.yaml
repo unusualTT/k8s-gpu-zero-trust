@@ -1,0 +1,12 @@
+---
+# ConstraintTemplates. Apply these first: each template creates the CRD that
+# its constraint (see constraints/) instantiates.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - gpu-tenant-namespace/template.yaml
+  - gpu-pod-security/template.yaml
+  - image-provenance/template.yaml
+  - data-residency/template.yaml
+  - confidential-computing/template.yaml
+  - tenant-labels/template.yaml

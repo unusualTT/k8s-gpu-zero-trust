@@ -1,0 +1,14 @@
+# Violates: data-residency (a US region on a tenant volume).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: weights-us
+  namespace: tenant-a
+  labels:
+    tenant: tenant-a
+    data-residency: us-east-1
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 100Gi

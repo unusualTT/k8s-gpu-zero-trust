@@ -1,0 +1,17 @@
+# Violates: gpu-pod-security (root, privileged, no seccomp),
+# image-provenance (mutable tag from an unapproved registry),
+# data-residency (no residency label) and tenant-labels.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: rogue-gpu
+  namespace: tenant-a
+spec:
+  containers:
+    - name: cuda
+      image: docker.io/someone/cuda-tools:latest
+      securityContext:
+        privileged: true
+      resources:
+        limits:
+          nvidia.com/gpu: 1

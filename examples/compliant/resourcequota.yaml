@@ -1,0 +1,11 @@
+---
+# The "medium" GPU quota class: at most 4 GPUs requested in the namespace.
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: gpu-quota
+  namespace: tenant-a
+spec:
+  hard:
+    requests.nvidia.com/gpu: "4"
+    persistentvolumeclaims: "10"

@@ -1,0 +1,24 @@
+---
+apiVersion: constraints.gatekeeper.sh/v1beta1
+kind: K8sImageProvenance
+metadata:
+  name: images-allowlisted-and-pinned
+spec:
+  enforcementAction: deny
+  match:
+    kinds:
+      - apiGroups: [""]
+        kinds: ["Pod"]
+      - apiGroups: ["apps"]
+        kinds: ["Deployment", "StatefulSet", "DaemonSet", "ReplicaSet"]
+      - apiGroups: ["batch"]
+        kinds: ["Job", "CronJob"]
+    namespaceSelector:
+      matchExpressions:
+        - key: tenant
+          operator: Exists
+  parameters:
+    # Replace with your own registries. Entries are path prefixes.
+    allowedRegistries:
+      - registry.example.eu/inference
+      - registry.example.eu/platform

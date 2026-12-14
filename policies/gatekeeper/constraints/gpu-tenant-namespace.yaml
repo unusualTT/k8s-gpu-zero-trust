@@ -1,0 +1,24 @@
+---
+apiVersion: constraints.gatekeeper.sh/v1beta1
+kind: K8sGpuTenantNamespace
+metadata:
+  name: gpu-only-in-tenant-namespaces
+spec:
+  enforcementAction: deny
+  match:
+    kinds:
+      - apiGroups: [""]
+        kinds: ["Pod"]
+      - apiGroups: ["apps"]
+        kinds: ["Deployment", "StatefulSet", "DaemonSet", "ReplicaSet"]
+      - apiGroups: ["batch"]
+        kinds: ["Job", "CronJob"]
+    # Matches every namespace (not only tenants), so that GPU requests from
+    # non-tenant namespaces are rejected. Platform namespaces that legitimately
+    # schedule GPU pods (e.g. the GPU operator's validators) are excluded.
+    excludedNamespaces:
+      - kube-system
+      - gatekeeper-system
+      - gpu-operator
+  parameters:
+    allowedQuotaClasses: ["small", "medium", "large"]

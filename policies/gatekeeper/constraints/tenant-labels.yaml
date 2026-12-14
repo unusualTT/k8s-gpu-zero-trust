@@ -1,0 +1,29 @@
+---
+apiVersion: constraints.gatekeeper.sh/v1beta1
+kind: K8sTenantLabels
+metadata:
+  name: tenant-metadata-required
+spec:
+  enforcementAction: deny
+  match:
+    kinds:
+      - apiGroups: [""]
+        kinds: ["Pod"]
+      - apiGroups: ["apps"]
+        kinds: ["Deployment", "StatefulSet", "DaemonSet", "ReplicaSet"]
+      - apiGroups: ["batch"]
+        kinds: ["Job", "CronJob"]
+      - apiGroups: [""]
+        kinds: ["PersistentVolumeClaim"]
+    namespaceSelector:
+      matchExpressions:
+        - key: tenant
+          operator: Exists
+  parameters:
+    labels:
+      - key: tenant
+      - key: cost-center
+      - key: data-classification
+        allowedValues: ["public", "internal", "confidential", "restricted"]
+    annotations: ["owner"]
+    matchNamespaceTenant: true
